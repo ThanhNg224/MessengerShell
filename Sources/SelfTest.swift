@@ -22,6 +22,11 @@ enum SelfTest {
         func finish(_ body: String, code: Int32) -> Never {
             print("SELFTEST " + body)
             fflush(stdout)
+            // `--selftest-hold N` keeps the page alive N seconds so tools/bench.py can sample memory and CPU.
+            if let i = CommandLine.arguments.firstIndex(of: "--selftest-hold"), i + 1 < CommandLine.arguments.count,
+               let hold = Double(CommandLine.arguments[i + 1]) {
+                RunLoop.main.run(until: Date().addingTimeInterval(hold))
+            }
             exit(code)
         }
         func quote(_ s: String) -> String {

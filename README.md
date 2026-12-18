@@ -56,7 +56,7 @@ Sources/*.swift                   app code; Policy.swift is pure logic with no A
 Tests/PolicyTests.swift           unit tests for Policy.swift (run with ./build.sh test)
 Resources/Info.plist              bundle metadata and camera/mic usage strings
 Resources/MessengerShell.entitlements   camera, microphone, network client (no sandbox)
-Resources/*.icns                  optional app icon
+Resources/AppIcon.icns            app icon (regenerate with `swift tools/make-icon.swift`)
 PLAN.md, docs/                    plan and brief
 ```
 
@@ -64,3 +64,14 @@ PLAN.md, docs/                    plan and brief
 
 Feature ideas and the list of behaviours to preserve were taken from Caprine (MIT, Sindre Sorhus). No Caprine code
 was copied unless a source file says so.
+
+## Resource use
+
+`tools/bench.py` launches an offscreen instance (sharing your login), waits for the chat to render, then sums the
+physical footprint and CPU of the app plus the WebKit helper processes it spawned (`python3 tools/bench.py --hold 40`).
+
+Measured on Apple Silicon, logged in, idle chat page: the native shell is about 28 MB and WebKit's GPU/networking
+helpers about 30 MB; a trivial page costs about 56 MB in total. Facebook's own page adds roughly 600 MB
+(two WebContent processes), and stays flat over a 5-minute idle run. Reducing animations and blocking the service
+worker made no measurable difference, so they are not in the app. The shell cannot shrink Facebook's page; it avoids
+the extra feed, stories and video work that a full facebook.com tab loads.

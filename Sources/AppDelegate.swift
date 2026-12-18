@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         window.title = "Messenger"
         window.minSize = NSSize(width: 480, height: 400)
         window.isReleasedWhenClosed = false
+        window.tabbingMode = .disallowed // single-purpose window: no "Show Tab Bar" clutter in the View/Window menus
         window.contentView = web.container
         window.delegate = self
         if offscreen {
@@ -79,8 +80,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let msg = error.localizedDescription
             .replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
         let html = """
-        <html><body style="font:15px -apple-system;display:flex;height:100vh;margin:0;align-items:center;justify-content:center;color-scheme:light dark">
-        <div style="text-align:center"><h2>Can't reach Messenger</h2><p>\(msg)</p><p>Press ⌘R to retry.</p></div></body></html>
+        <html><head><meta name="color-scheme" content="light dark"><style>
+        body{font:15px -apple-system,system-ui;display:flex;height:100vh;margin:0;align-items:center;justify-content:center;text-align:center}
+        h2{font-weight:600;margin:0 0 6px} p{margin:6px 0;opacity:.7}
+        a{display:inline-block;margin-top:14px;padding:8px 22px;border-radius:999px;background:#0a84ff;color:#fff;text-decoration:none;opacity:1}
+        </style></head><body><div><h2>Can't reach Messenger</h2><p>\(msg)</p>
+        <a href="\(Settings.startURL.absoluteString)">Try again</a><p style="font-size:12px">or press ⌘R</p></div></body></html>
         """
         web.webView.loadHTMLString(html, baseURL: nil)
     }
