@@ -68,10 +68,21 @@ was copied unless a source file says so.
 ## Resource use
 
 `tools/bench.py` launches an offscreen instance (sharing your login), waits for the chat to render, then sums the
-physical footprint and CPU of the app plus the WebKit helper processes it spawned (`python3 tools/bench.py --hold 40`).
+physical footprint and CPU of the app plus the WebKit helper processes it spawned
+(`python3 tools/bench.py --hold 40`; add `--eval tools/diag.js` for DOM/image/iframe counts, `--url` to try a page).
 
-Measured on Apple Silicon, logged in, idle chat page: the native shell is about 28 MB and WebKit's GPU/networking
-helpers about 30 MB; a trivial page costs about 56 MB in total. Facebook's own page adds roughly 600 MB
-(two WebContent processes), and stays flat over a 5-minute idle run. Reducing animations and blocking the service
-worker made no measurable difference, so they are not in the app. The shell cannot shrink Facebook's page; it avoids
-the extra feed, stories and video work that a full facebook.com tab loads.
+Measured on Apple Silicon, logged in, idle chat page (footprint, same conditions):
+
+| App | Memory |
+|---|---|
+| Caprine (Electron, messenger.com) | about 340 MB |
+| MessengerShell on messenger.com (default) | about 600-650 MB |
+| MessengerShell on facebook.com/messages | about 710 MB |
+| Facebook Safari web app | about 830 MB |
+
+A blank WKWebView page costs 56 MB in total, so the native shell (about 28 MB) is not the cost: the Messenger page is
+(two WebContent processes, one of them for an fbsbx.com frame). The page itself is small (about 1,900 DOM nodes,
+38 images, no video), so hiding parts of the UI cannot save memory. Tried and not adopted because they made no
+measurable difference: reduced motion, service-worker blocking, other User-Agent strings. Blocking `fbsbx.com`
+saves about 50 MB but that host serves attachments and images. Caprine changes no engine settings; its lower footprint
+comes from Chromium itself. Measurements vary by about 40 MB between runs, so compare several runs.

@@ -1,11 +1,13 @@
 import Foundation
 
 enum Settings {
-    // Meta retired the standalone Messenger site: messenger.com now only forwards to facebook.com after login.
-    static let defaultStartURL = "https://www.facebook.com/messages/"
+    // messenger.com still serves the standalone Messenger app to accounts that have a session there, with no
+    // Facebook chrome and about 13% less memory than facebook.com/messages (measured with tools/bench.py).
+    // facebook.com/messages stays available for accounts that messenger.com forwards to Facebook.
+    static let defaultStartURL = "https://www.messenger.com/"
     static let startURLChoices: [(title: String, url: String)] = [
+        ("messenger.com", "https://www.messenger.com/"),
         ("facebook.com/messages", "https://www.facebook.com/messages/"),
-        ("messenger.com (legacy)", "https://www.messenger.com/"),
     ]
 
     private static let d = UserDefaults.standard

@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--at", type=int, help="sample this many seconds after the page rendered (default: hold-4, max 10)")
     ap.add_argument("--env", action="append", default=[])
     ap.add_argument("--url")
+    ap.add_argument("--eval", help="JS file to run in the page (counts only); its result is printed as `page`")
     a = ap.parse_args()
     before = set(webkit_pids())
     env = dict(os.environ)
@@ -55,9 +56,17 @@ def main():
     args = [APP, "--selftest", "--selftest-hold", str(a.hold)]
     if a.url:
         args += ["--selftest-url", a.url]
+    if a.eval:
+        args += ["--selftest-eval", a.eval]
     proc = subprocess.Popen(args, stdout=subprocess.PIPE, text=True, env=env)
     selftest = None
+    page = None
     for line in proc.stdout:  # blocks until the page rendered and probes ran
+        if line.startswith("EVAL "):
+            try:
+                page = json.loads(line[5:])
+            except ValueError:
+                page = line[5:].strip()
         if line.startswith("SELFTEST "):
             selftest = json.loads(line[9:])
             break
@@ -84,6 +93,6 @@ def main():
         proc.kill()
     ok = bool(selftest) and selftest.get("bridgeOK")
     print(json.dumps({"label": a.label, "env": a.env, "selftestOK": ok, "totalMB": round(total, 1),
-                      "cpuPercent": round(cpu, 1), "procs": rows}))
+                      "cpuPercent": round(cpu, 1), "page": page, "procs": rows}))
 
 main()

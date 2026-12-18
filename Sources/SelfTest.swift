@@ -45,6 +45,11 @@ enum SelfTest {
                 if CommandLine.arguments.contains("--selftest-layout") {
                     web.evaluate(Scripts.layoutProbe) { layout = ($0 as? String) ?? "null" }
                 }
+                // `--selftest-eval FILE` runs a caller-written JS snippet (counts only, by convention) and prints `EVAL <json>`.
+                if let i = CommandLine.arguments.firstIndex(of: "--selftest-eval"), i + 1 < CommandLine.arguments.count,
+                   let js = try? String(contentsOfFile: CommandLine.arguments[i + 1], encoding: .utf8) {
+                    web.evaluate(js) { print("EVAL " + (($0 as? String) ?? "null")); fflush(stdout) }
+                }
                 web.evaluate(Scripts.probe) { probe in
                     guard let probeJSON = probe as? String else {
                         finish("{\"error\":\"probe returned no result\"}", code: 1)
