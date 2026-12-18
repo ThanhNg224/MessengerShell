@@ -7,6 +7,15 @@ enum SelfTest {
         CommandLine.arguments.contains("--selftest") || CommandLine.arguments.contains("--selftest-layout")
     }
 
+    static var visible: Bool { CommandLine.arguments.contains("--selftest-visible") }
+
+    /// `--selftest-size 1800x1100`: content size, to price how memory scales with window area.
+    static var windowSize: NSSize? {
+        guard let i = CommandLine.arguments.firstIndex(of: "--selftest-size"), i + 1 < CommandLine.arguments.count else { return nil }
+        let p = CommandLine.arguments[i + 1].split(separator: "x").compactMap { Double($0) }
+        return p.count == 2 ? NSSize(width: p[0], height: p[1]) : nil
+    }
+
     static var urlOverride: URL? {
         guard let i = CommandLine.arguments.firstIndex(of: "--selftest-url"), i + 1 < CommandLine.arguments.count else { return nil }
         return URL(string: CommandLine.arguments[i + 1])

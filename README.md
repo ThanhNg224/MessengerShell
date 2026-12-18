@@ -86,3 +86,8 @@ A blank WKWebView page costs 56 MB in total, so the native shell (about 28 MB) i
 measurable difference: reduced motion, service-worker blocking, other User-Agent strings. Blocking `fbsbx.com`
 saves about 50 MB but that host serves attachments and images. Caprine changes no engine settings; its lower footprint
 comes from Chromium itself. Measurements vary by about 40 MB between runs, so compare several runs.
+
+In real use the main content process is larger than in the offscreen bench (about 650 MB after a few minutes of
+use, 769 MB total, versus about 430 MB and 620-650 MB total in `tools/bench.py`); window size and visibility
+(`--visible`, `--size WxH`) make no difference, so the gap is the account's own data. A reload reused the same content
+process and did not shrink it, so there is no idle-reload feature. Caprine measured about 410-440 MB in real use.

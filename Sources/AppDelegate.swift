@@ -12,7 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let selftest = SelfTest.isRequested
         if selftest { NSApp.setActivationPolicy(.accessory) }
         applyAppearance()
-        buildWindow(offscreen: selftest)
+        // `--selftest-visible` keeps the window on screen: an occluded WebKit page renders less, so memory
+        // measured offscreen under-reports what a user who is looking at the app actually sees.
+        buildWindow(offscreen: selftest && !SelfTest.visible)
         buildMenu()
 
         if selftest {
@@ -46,9 +48,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         window.tabbingMode = .disallowed // single-purpose window: no "Show Tab Bar" clutter in the View/Window menus
         window.contentView = web.container
         window.delegate = self
+        if SelfTest.isRequested, let size = SelfTest.windowSize { window.setContentSize(size) }
         if offscreen {
             // Never register the autosave name here: it would overwrite the user's saved window frame.
             window.setFrameOrigin(NSPoint(x: -4000, y: -4000))
+        } else if SelfTest.isRequested {
+            window.setFrameOrigin(NSPoint(x: 40, y: 40)) // visible selftest: never touch the user's saved frame
         } else {
             if !window.setFrameUsingName("MainWindow") { window.center() }
             window.setFrameAutosaveName("MainWindow")
